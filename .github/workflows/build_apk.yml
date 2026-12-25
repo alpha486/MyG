@@ -1,0 +1,55 @@
+name: Build Omino Digitale Debug APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Assemble Android Debug APK (SDK 35)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK Environment
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Platform 35 & Build-Tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle 8.9 (Without Wrapper)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Ensure android-body Directory Is Present
+        run: |
+          if [ ! -f "android-body/settings.gradle.kts" ] && [ -f "generate_android_body.sh" ]; then
+            bash generate_android_body.sh
+          fi
+
+      - name: Build Debug APK
+        working-directory: android-body
+        run: gradle assembleDebug --no-daemon --stacktrace -Pandroid.useAndroidX=true -Pandroid.nonTransitiveRClass=true
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OminoDigitale-Debug-APK
+          path: android-body/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
