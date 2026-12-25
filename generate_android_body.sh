@@ -339,8 +339,8 @@ class OverlayPetService : Service(), Choreographer.FrameCallback {
 
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    dragStartX = layoutParams.x
-                    dragStartY = layoutParams.y
+                    dragStartX = this@OverlayPetService.layoutParams.x
+                    dragStartY = this@OverlayPetService.layoutParams.y
                     touchDownRawX = event.rawX
                     touchDownRawY = event.rawY
                     movedSignificantly = false
@@ -357,10 +357,10 @@ class OverlayPetService : Service(), Choreographer.FrameCallback {
                         movedSignificantly = true
                         isDragging = true
                         syncFrameGovernor()
-                        layoutParams.x = (dragStartX + dx).roundToInt()
-                        layoutParams.y = (dragStartY + dy).roundToInt()
-                        posXFloat = layoutParams.x.toFloat()
-                        windowManager.updateViewLayout(this, layoutParams)
+                        this@OverlayPetService.layoutParams.x = (dragStartX + dx).roundToInt()
+                        this@OverlayPetService.layoutParams.y = (dragStartY + dy).roundToInt()
+                        posXFloat = this@OverlayPetService.layoutParams.x.toFloat()
+                        windowManager.updateViewLayout(this, this@OverlayPetService.layoutParams)
                     }
                     return true
                 }
